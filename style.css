@@ -84,3 +84,119 @@ h1 {
     width: 100px;
     height: 100px;
 }
+/* Step 2.2: Search Section Layout */
+.search-section {
+    margin-bottom: 30px;
+    display: flex;
+    gap: 10px;
+}
+
+#city-input {
+    flex: 1;
+    padding: 12px 20px;
+    border-radius: 25px;
+    border: 2px solid #ddd;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s;
+}
+
+#city-input:focus {
+    border-color: #667eea; /* Matches common blue themes */
+}
+
+#search-btn {
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.2s, opacity 0.2s;
+}
+
+#search-btn:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+#search-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+/* Step 3.4 & 5.2: Feedback UI (Errors & Loading) */
+.error-message {
+    background: #fff5f5;
+    color: #c53030;
+    padding: 20px;
+    border-radius: 15px;
+    border-left: 5px solid #fc8181;
+    text-align: center;
+}
+
+.loading-container {
+    text-align: center;
+    padding: 40px;
+}
+
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid #f3f3f3;
+    border-top: 5px solid #667eea;
+    border-radius: 50%;
+    margin: 0 auto 15px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+/* Step 6.1 & 6.2: Forecast Layout */
+.forecast-section {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.forecast-container {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr); /* 5 columns for 5 days */
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.forecast-card {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px 5px;
+    border-radius: 12px;
+    text-align: center;
+    transition: transform 0.3s ease;
+}
+
+.forecast-card:hover {
+    transform: translateY(-5px); /* Hover effect */
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.f-temp {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin: 5px 0;
+}
+
+.f-desc {
+    font-size: 0.8rem;
+    text-transform: capitalize;
+    opacity: 0.8;
+}
+
+/* Step 6.4: Responsive Design */
+@media (max-width: 600px) {
+    .forecast-container {
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    }
+}
