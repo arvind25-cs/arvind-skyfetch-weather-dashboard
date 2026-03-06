@@ -1,100 +1,119 @@
-// Your OpenWeatherMap API Key
-const API_KEY = '955c508ae709923bfe5d2f9e346aa7dd';  // Replace with your actual API key
-const API_URL = 'https://api.openweathermap.org/data/2.5/weather?q=London&appid=955c508ae709923bfe5d2f9e346aa7dd&units=metric';
+// WeatherApp Constructor
+function WeatherApp() {
 
-const cityInput = document.getElementById('city-input');
-const searchBtn = document.getElementById('search-btn');
-const displayDiv = document.getElementById('weather-display');
+    this.API_KEY = "955c508ae709923bfe5d2f9e346aa7dd";
+    this.BASE_URL = "https://api.openweathermap.org/data/2.5/weather";
+    this.FORECAST_URL = "https://api.openweathermap.org/data/2.5/forecast";
 
-// --- 2. Core Logic (Async/Await) ---
-async function getWeather(city) {
-    showLoading();
-    
-    // Disable button to prevent double-clicks
-    searchBtn.disabled = true;
-    searchBtn.textContent = 'Searching...';
+    this.weatherDisplay = document.getElementById("weather-display");
+    this.forecastContainer = document.getElementById("forecast-container");
+    this.cityInput = document.getElementById("city-input");
+    this.searchBtn = document.getElementById("search-btn");
 
-    const url = `${API_URL}?q=${city}&appid=${API_KEY}&units=metric`;
-
-    try {
-        const response = await axios.get(url);
-        // This calls the displayWeather function below
-        displayWeather(response.data);
-    } catch (error) {
-        console.error("Error fetching weather:", error);
-        
-        // Handle specific API errors
-        if (error.response && error.response.status === 404) {
-            showError('City not found. Check your spelling!');
-        } else {
-            showError('Unable to connect. Please try again later.');
-        }
-    } finally {
-        // Always re-enable the button
-        searchBtn.disabled = false;
-        searchBtn.textContent = '🔍 Search';
-        cityInput.focus();
-    }
+    this.init();
 }
 
-// --- 3. UI Helper Functions ---
+// Initialize App
+WeatherApp.prototype.init = function () {
+    this.searchBtn.addEventListener("click", this.searchCity.bind(this));
+};
 
-function displayWeather(data) {
+// Get City from Input
+WeatherApp.prototype.searchCity = function () {
+
+    const city = this.cityInput.value.trim();
+
+    if (city) {
+        this.getWeather(city);
+    } else {
+        this.weatherDisplay.innerHTML =
+            '<p class="loading">Please enter a city name.</p>';
+    }
+};
+
+// Fetch Weather + Forecast
+WeatherApp.prototype.getWeather = function (city) {
+
+    const weatherURL = `${this.BASE_URL}?q=${city}&appid=${this.API_KEY}&units=metric`;
+    const forecastURL = `${this.FORECAST_URL}?q=${city}&appid=${this.API_KEY}&units=metric`;
+
+    Promise.all([
+        axios.get(weatherURL),
+        axios.get(forecastURL)
+    ])
+    .then((responses) => {
+
+        const weatherData = responses[0].data;
+        const forecastData = responses[1].data;
+
+        this.displayWeather(weatherData);
+        this.displayForecast(forecastData);
+
+    })
+    .catch((error) => {
+
+        console.error("Error fetching weather:", error);
+
+        this.weatherDisplay.innerHTML =
+            '<p class="loading">Could not fetch weather data.</p>';
+    });
+};
+
+// Display Current Weather
+WeatherApp.prototype.displayWeather = function (data) {
+
+    const cityName = data.name;
+    const temperature = Math.round(data.main.temp);
+    const description = data.weather[0].description;
+    const icon = data.weather[0].icon;
+
+    const iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+
     const weatherHTML = `
         <div class="weather-info">
-            <h2>${data.name}, ${data.sys.country}</h2>
-            <div class="temp-display">
-                <span class="temp">${Math.round(data.main.temp)}°C</span>
-                <p class="description">${data.weather[0].description}</p>
-            </div>
-            <div class="weather-details">
-                <p>💧 Humidity: ${data.main.humidity}%</p>
-                <p>🌬️ Wind: ${data.wind.speed} m/s</p>
-            </div>
+            <h2 class="city-name">${cityName}</h2>
+            <img src="${iconUrl}" class="weather-icon">
+            <div class="temperature">${temperature}°C</div>
+            <p class="description">${description}</p>
         </div>
     `;
-    displayDiv.innerHTML = weatherHTML;
-}
 
-function showLoading() {
-    displayDiv.innerHTML = `
-        <div class="loading-container">
-            <div class="spinner"></div>
-            <p>Fetching weather data...</p>
-        </div>`;
-}
-
-function showError(message) {
-    displayDiv.innerHTML = `
-        <div class="error-message">
-            <h3>⚠️ Error</h3>
-            <p>${message}</p>
-        </div>`;
-}
-
-// --- 4. Event Listeners ---
-
-searchBtn.addEventListener('click', () => {
-    const city = cityInput.value.trim();
-    if (city.length < 2) {
-        showError('Please enter at least 2 characters.');
-        return;
-    }
-    getWeather(city);
-});
-
-cityInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-        searchBtn.click();
-    }
-});
-
-// --- 5. Initial State ---
-
-window.onload = () => {
-    displayDiv.innerHTML = `
-        <div class="welcome-message" style="text-align:center; padding: 20px;">
-            <h2>🌤️ Weather App</h2>
-            <p>Enter a city name above to get started!</p>
-        </div>`;
+    this.weatherDisplay.innerHTML = weatherHTML;
 };
+
+// Display 5-Day Forecast
+WeatherApp.prototype.displayForecast = function (data) {
+
+    this.forecastContainer.innerHTML = "";
+
+    const dailyForecast = data.list.filter(item =>
+        item.dt_txt.includes("12:00:00")
+    );
+
+    dailyForecast.slice(0,5).forEach(day => {
+
+        const date = new Date(day.dt_txt).toDateString();
+        const temp = Math.round(day.main.temp);
+        const desc = day.weather[0].description;
+        const icon = day.weather[0].icon;
+
+        const iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+
+        const card = `
+            <div class="forecast-card">
+                <h4>${date}</h4>
+                <img src="${iconUrl}">
+                <p>${temp}°C</p>
+                <p>${desc}</p>
+            </div>
+        `;
+
+        this.forecastContainer.innerHTML += card;
+    });
+};
+
+// Start App
+const app = new WeatherApp();
+
+// Default Weather when page loads
+app.getWeather("London");
